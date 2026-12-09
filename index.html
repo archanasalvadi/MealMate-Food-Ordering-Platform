@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MEALMATE — Online Food Ordering &amp; Restaurant Portal</title>
+  <link rel="stylesheet" href="pizza2.css">
+</head>
+<body>
+
+  <header class="header">
+    <nav class="nav">
+      <a href="index.html" class="logo">MEALMATE</a>
+
+      <div class="search-container">
+        <input
+          type="search"
+          class="search-box"
+          id="searchInput"
+          placeholder="Search dishes, restaurants, or cuisines..."
+          aria-label="Search food items"
+        >
+        <button class="search-btn" id="searchBtn" type="button" aria-label="Search">
+          Search
+        </button>
+      </div>
+
+      <div class="nav-actions">
+        <button id="btn-restaurant" class="btn btn-portal" type="button">
+          🍽️ Restaurant Portal
+        </button>
+
+        <button id="openCartBtn" class="cart-trigger-btn" type="button" aria-label="Open Cart">
+          🛒 Cart <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+
+        <span id="userSessionPill" class="user-pill" style="display:none;"></span>
+        <button id="btn-logout" class="btn-logout" type="button" style="display:none;">Logout</button>
+
+        <button class="btn btn-secondary" id="btn-signin" type="button">Sign In</button>
+        <button class="btn btn-primary" id="btn-signup" type="button">Sign Up</button>
+      </div>
+    </nav>
+  </header>
+
+  <section class="hero" id="home">
+    <div class="hero-banner">
+      <span class="hero-badge">Freshly Prepared by Local Partner Restaurants</span>
+      <h1 class="hero-title">Order Fresh Meals, <span>Direct from Kitchens</span></h1>
+      <p class="hero-lead">
+        Browse live menus published by verified partner restaurants, build your cart, and track every order from preparation to doorstep delivery.
+      </p>
+      <div class="hero-cta-group">
+        <button type="button" class="hero-cta-primary" id="heroExploreBtn">Browse Live Menu</button>
+        <button type="button" class="hero-cta-secondary" id="heroPartnerBtn">Restaurant Sign In / Register</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-content" id="mainContent">
+
+    <!-- Customer Toolbar & Orders (Customer Login Only) -->
+    <section id="customerPanel" class="dashboard-panel" style="display:none;">
+      <div class="panel-header">
+        <h2>Customer Dashboard</h2>
+        <div class="panel-actions">
+          <button id="myOrdersBtn" class="btn btn-dark" type="button">🧾 My Orders</button>
+        </div>
+      </div>
+
+      <div id="myOrdersSection" class="orders-section" style="display:none;">
+        <div class="section-bar">
+          <h3>My Orders</h3>
+          <div class="section-bar-actions">
+            <button id="refreshMyOrders" class="btn-sm btn-green" type="button">↻ Refresh</button>
+            <button id="closeMyOrders" class="btn-sm btn-maroon" type="button">✖ Close</button>
+          </div>
+        </div>
+        <div id="ordersGrid" class="orders-grid"></div>
+        <div id="ordersEmpty" class="empty-note" style="display:none;">No orders placed yet.</div>
+      </div>
+    </section>
+
+    <!-- Restaurant Dashboard (Restaurant Login Only) -->
+    <section id="restaurantPanel" class="dashboard-panel" style="display:none;">
+      <div class="panel-header">
+        <h2>Restaurant Partner Dashboard</h2>
+        <div class="panel-actions">
+          <button id="addFoodItemBtn" class="btn btn-primary" type="button">➕ Add Food Item</button>
+          <button id="myItemsBtn" class="btn btn-dark" type="button">🍽️ Our Menu Items</button>
+          <button id="resOrdersBtn" class="btn btn-secondary-dark" type="button">📦 Incoming Orders</button>
+        </div>
+      </div>
+
+      <div id="myItemsSection" class="orders-section" style="display:none;">
+        <div class="section-bar">
+          <h3>Our Published Menu Items</h3>
+          <button id="closeMyItems" class="btn-sm btn-maroon" type="button">✖ Close</button>
+        </div>
+        <div id="myItemsGrid" class="orders-grid"></div>
+        <div id="myItemsEmpty" class="empty-note" style="display:none;">No items added yet. Click "Add Food Item" to get started.</div>
+      </div>
+
+      <div id="resOrdersSection" class="orders-section" style="display:none;">
+        <div class="section-bar">
+          <h3>Incoming Customer Orders</h3>
+          <div class="section-bar-actions">
+            <button id="refreshResOrders" class="btn-sm btn-green" type="button">↻ Refresh</button>
+            <button id="closeResOrders" class="btn-sm btn-maroon" type="button">✖ Close</button>
+          </div>
+        </div>
+        <div id="resOrdersGrid" class="orders-grid"></div>
+        <div id="resOrdersEmpty" class="empty-note" style="display:none;">No incoming orders yet.</div>
+      </div>
+    </section>
+
+    <!-- Live Menu & Category Filter Section -->
+    <section class="menu-section" id="menuAnchor">
+      <div class="menu-header">
+        <div>
+          <h2 class="section-title">Live Restaurant Menu</h2>
+          <p class="section-subtitle" id="menuResultCount">Showing dishes added by partner restaurants</p>
+        </div>
+        <button id="resetFilterBtn" class="btn-sm btn-outline" type="button" style="display:none;">Clear Filter</button>
+      </div>
+
+      <div class="category-pills" id="categoryPills">
+        <button type="button" class="category-pill active" data-category="all">🍽️ All</button>
+        <button type="button" class="category-pill" data-category="pizza">🍕 Pizza</button>
+        <button type="button" class="category-pill" data-category="burger">🍔 Burgers</button>
+        <button type="button" class="category-pill" data-category="noodles">🍜 Noodles</button>
+        <button type="button" class="category-pill" data-category="biryani">🍛 Biryani</button>
+        <button type="button" class="category-pill" data-category="chinese">🥢 Chinese</button>
+        <button type="button" class="category-pill" data-category="desserts">🍰 Desserts</button>
+        <button type="button" class="category-pill" data-category="healthy">🥗 Healthy</button>
+        <button type="button" class="category-pill" data-category="drinks">🥤 Drinks</button>
+      </div>
+
+      <div id="foodItemsGrid" class="restaurant-grid"></div>
+
+      <div id="foodItemsEmpty" class="empty-state" style="display:none;">
+        <div class="empty-icon">🍽️</div>
+        <h3>No Menu Items Available</h3>
+        <p id="foodItemsEmptyText">
+          No dishes match your current selection. Sign in through the <strong>Restaurant Portal</strong> to add dishes to the live menu.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; 2026 MEALMATE — Online Food Ordering &amp; Restaurant Portal (PHP &amp; MySQL)</p>
+    </div>
+  </footer>
+
+  <!-- Slide-over Shopping Cart Drawer -->
+  <div id="cartOverlay" class="cart-overlay">
+    <aside class="cart-drawer" aria-label="Shopping Cart">
+      <div class="cart-drawer-header">
+        <h3>🛒 Your Cart</h3>
+        <button id="closeCartBtn" class="cart-close-btn" type="button" aria-label="Close Cart">&times;</button>
+      </div>
+      <div id="cartItemsList" class="cart-items-list"></div>
+      <div class="cart-drawer-footer">
+        <div class="cart-summary-line">
+          <span>Subtotal</span>
+          <span>₹<span id="cartSubtotal">0.00</span></span>
+        </div>
+        <div class="cart-summary-line">
+          <span>Delivery Fee (per restaurant)</span>
+          <span>₹<span id="cartDeliveryFee">0.00</span></span>
+        </div>
+        <div class="cart-summary-total">
+          <span>Estimated Total</span>
+          <span>₹<span id="cartTotal">0.00</span></span>
+        </div>
+        <button id="cartCheckoutBtn" class="btn-add-cart" type="button">Proceed to Checkout</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Customer Sign In Modal -->
+  <div id="signin-modal" class="modal">
+    <div class="modal-content modal-maroon">
+      <button class="close-btn" type="button" aria-label="Close Sign In">&times;</button>
+      <h2>Customer Sign In</h2>
+      <form id="customer-form" action="login.php" method="POST">
+        <label for="cust-login-email">Email Address</label>
+        <input type="email" id="cust-login-email" name="email" placeholder="you@example.com" required>
+
+        <label for="cust-login-phone">Phone Number (optional)</label>
+        <input type="tel" id="cust-login-phone" name="phone" placeholder="10-digit mobile">
+
+        <label for="cust-login-password">Password</label>
+        <input type="password" id="cust-login-password" name="password" placeholder="Enter password" required>
+
+        <button type="submit">Login</button>
+        <p class="modal-switch">
+          New customer? <a href="#" id="linkToCustomerSignup">Create an account</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Sign Up Modal -->
+  <div id="modal-signup" class="modal">
+    <div class="modal-content modal-maroon">
+      <button class="close-btn" id="btn-close-signup" type="button" aria-label="Close Sign Up">&times;</button>
+      <h2>Customer Sign Up</h2>
+      <form id="form-signup">
+        <label for="signup-name">Full Name</label>
+        <input type="text" id="signup-name" name="name" required>
+
+        <label for="signup-phone">Phone Number</label>
+        <input type="tel" id="signup-phone" name="phone" pattern="[0-9]{10}" placeholder="10-digit mobile number" required>
+
+        <label for="signup-address">Delivery Address</label>
+        <textarea id="signup-address" name="address" rows="3" required></textarea>
+
+        <label for="signup-email">Email</label>
+        <input type="email" id="signup-email" name="email" required>
+
+        <label for="signup-password">Password</label>
+        <input type="password" id="signup-password" name="password" minlength="6" required>
+
+        <label for="signup-confirmpwd">Confirm Password</label>
+        <input type="password" id="signup-confirmpwd" name="confirm" minlength="6" required>
+
+        <button type="submit">Create Account</button>
+        <p class="modal-switch">
+          Already registered? <a href="#" id="linkToCustomerSignin">Sign In</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Restaurant Sign In Modal -->
+  <div id="restaurant-login-modal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" id="closeRestaurantLogin" type="button" aria-label="Close">&times;</button>
+      <h2>Restaurant Partner Login</h2>
+      <form id="restaurantLoginForm" action="res_login.php" method="POST">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" name="email" required>
+
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" name="password" required>
+
+        <button type="submit">Login</button>
+        <p class="modal-switch-dark">
+          New restaurant partner? <a href="#" id="linkToRestaurantSignup">Register your restaurant</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Restaurant Sign Up Modal -->
+  <div id="restaurant-signup-modal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" id="closeRestaurantSignup" type="button" aria-label="Close">&times;</button>
+      <h2>Restaurant Registration</h2>
+      <form id="restaurantSignupForm" action="res_signup.php" method="POST">
+        <label for="res-name">Restaurant Name</label>
+        <input type="text" id="res-name" name="restaurant_name" required>
+
+        <label for="res-owner">Owner Name</label>
+        <input type="text" id="res-owner" name="owner_name" required>
+
+        <label for="res-phone">Phone Number</label>
+        <input type="tel" id="res-phone" name="phone" pattern="[0-9]{10}" required>
+
+        <label for="res-address">Address</label>
+        <textarea id="res-address" name="address" rows="3" required></textarea>
+
+        <label for="res-email">Email</label>
+        <input type="email" id="res-email" name="email" required>
+
+        <label for="res-password">Password</label>
+        <input type="password" id="res-password" name="password" minlength="6" required>
+
+        <button type="submit">Register Restaurant</button>
+        <p class="modal-switch-dark">
+          Already registered? <a href="#" id="linkToRestaurantLogin">Sign In</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Food Item Modal (Authenticated Restaurants Only) -->
+  <div id="foodItemModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" id="closeFoodItemModal" type="button" aria-label="Close">&times;</button>
+      <h2>Add Food Item</h2>
+      <form id="foodItemForm">
+        <label for="restaurant_name">Restaurant Name</label>
+        <input type="text" name="restaurant_name" id="restaurant_name" required readonly>
+
+        <label for="add_food_name">Food Name</label>
+        <input type="text" id="add_food_name" name="food_name" placeholder="e.g., Margherita Pizza" required>
+
+        <label for="add_category">Category</label>
+        <select name="category" id="add_category" required>
+          <option value="pizza">Pizza</option>
+          <option value="burger">Burger</option>
+          <option value="noodles">Noodles</option>
+          <option value="biryani">Biryani</option>
+          <option value="chinese">Chinese</option>
+          <option value="desserts">Desserts</option>
+          <option value="healthy">Healthy</option>
+          <option value="drinks">Drinks</option>
+        </select>
+
+        <label for="add_price">Price (₹)</label>
+        <input type="number" id="add_price" name="price" min="1" step="0.01" placeholder="299" required>
+
+        <label for="add_description">Description</label>
+        <textarea id="add_description" name="description" rows="3" placeholder="Ingredients, portion size, spice level..." required></textarea>
+
+        <button type="submit">Publish Menu Item</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Checkout / Payment Modal (Authenticated Customers Only) -->
+  <div id="paymentModal" class="modal">
+    <div class="modal-content">
+      <button class="close-btn" id="closePayment" type="button" aria-label="Close">&times;</button>
+      <h2>Confirm Order &amp; Payment</h2>
+      <p id="restaurantName" class="checkout-rest"></p>
+      <p id="orderSummaryText" class="checkout-summary"></p>
+
+      <div class="payment-options">
+        <label class="payment-radio">
+          <input type="radio" name="payment" value="Cash on Delivery" checked>
+          Cash on Delivery
+        </label>
+        <label class="payment-radio">
+          <input type="radio" name="payment" value="Online Payment (UPI / Card)">
+          Online Payment (UPI / Card)
+        </label>
+      </div>
+
+      <p class="checkout-total">Total Payable: <strong>₹<span id="totalAmount">0.00</span></strong></p>
+      <button id="confirmPaymentBtn" class="btn btn-primary" type="button">Place Order</button>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="pizza.js"></script>
+</body>
+</html>
