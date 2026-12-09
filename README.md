@@ -12,7 +12,6 @@ All menu items are dynamically published and managed by authenticated restaurant
 - **Live Restaurant Menu**: Browse dishes published by registered partner restaurants with instant category filtering (Pizza, Burgers, Noodles, Biryani, Chinese, Desserts, Healthy, Drinks) and keyword search (`fetch_food_items.php`).
 - **Authenticated Ordering & Cart**: Customers sign up and log in (`signup.php`, `login.php`) to add items to a `localStorage`-persisted slide-over shopping cart with quantity controls (`+` / `−`).
 - **Server-Verified Checkout**: Orders are validated on the backend (`save_order.php`) against authoritative MySQL dish prices inside a database transaction, grouped per restaurant with Cash on Delivery or Online Payment selection.
-- **Order Tracking**: View placed orders and live fulfillment statuses (`Pending` → `Preparing` → `Out for Delivery` → `Delivered`) in **My Orders**.
 
 ### Restaurant Partner Portal
 - **Separate Partner Authentication**: Dedicated restaurant registration and session-secured login (`res_signup.php`, `res_login.php`).
@@ -94,7 +93,7 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_USER=root
 DB_PASS=your_mysql_password
-DB_NAME=Miniproject
+DB_NAME=MealMate
 ```
 
 ### 3. Import the Database Schema
